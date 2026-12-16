@@ -1,1 +1,96 @@
-# Endless-runner
+# Endless Runner
+
+A 2D physics driving game in the spirit of *Hill Climb Racing*, built with Godot 4.4
+(GDScript, Compatibility renderer, Web export). You drive a custom-built rig over
+endless procedural hills, collect coins and fuel, and the only thing that ends a run
+is running dry or landing on your roof.
+
+The point of the game is the garage: **every physical property of the vehicle is a
+slider.** Body length and height, ground clearance, wheelbase, wheel radius, chassis
+mass, engine power, tire grip, suspension give, fuel tank, dual rear tires, rear wing,
+and the paint/rim/accent colours. Those values are not cosmetic — they build the rigid
+bodies, so a long low speedster and a short-wheelbase monster truck really do drive
+differently.
+
+## Play
+
+Open the exported build in a browser (desktop or mobile), or run it from the editor.
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Accelerate | `→` / `D` | right pedal |
+| Reverse / brake | `←` / `A` | left pedal |
+| Start / retry | `Enter` / `Space` | tap **DRIVE** |
+| Pause | `Space` / `Esc` | `II` button |
+
+In the air the same pedals pitch the chassis: throttle rotates the nose up, brake
+rotates it down. Land wheels-first.
+
+## Run it
+
+Requires [Godot 4.4](https://godotengine.org/download) (standard build, no .NET).
+
+```bash
+# play from the editor
+godot --path godot
+
+# or export the web build (needs the Web export templates installed)
+godot --headless --path godot --export-release Web ../game/index.html
+
+# serve the export (correct MIME types, gzip, ETags)
+python3 tools/serve.py                  # http://127.0.0.1:12000
+python3 tools/serve.py --bind 0.0.0.0   # reachable from another machine
+```
+
+## Headless smoke test
+
+The game can drive itself with no window, which makes the physics testable in CI:
+
+```bash
+godot --headless --path godot --fixed-fps 60 -- --sim
+godot --headless --path godot --fixed-fps 60 -- --sim --preset=2
+```
+
+It prints one line per simulated second (position, speed, fuel, chassis rotation,
+ground contact) and exits after 90 s or on game over. `--preset=N` picks an entry from
+the garage preset list so each build can be checked. A stock rig should cover well over
+1000 m in that window; a run that stalls on a hill shows up immediately.
+
+## Layout
+
+```
+godot/
+  project.godot        # 800x600, canvas_items stretch, GL Compatibility
+  export_presets.cfg   # single-threaded Web export -> ../game/index.html
+  main.tscn            # single root node, everything else is built in code
+  main.gd              # state machine (garage / run / game over), camera, input
+  car.gd               # rigid body rig: chassis + wheels on pin joints, motor, air control
+  car_art.gd           # shared vector drawing (live car and garage preview)
+  terrain.gd           # endless chunked terrain, coins and fuel pickups
+  garage.gd            # customisation screen, one slider per physics parameter
+  hud.gd               # distance, coins, fuel, speed, pedals, game-over card
+  backdrop.gd          # sky gradient, sun, clouds, parallax hills
+  tuning.gd            # parameter ranges, presets, derived stats
+  save.gd              # coins / best distance / current build in user://climb.cfg
+  ui.gd                # small styling helpers
+tools/serve.py         # static server for the exported build
+```
+
+## How the driving works
+
+The chassis is a `RigidBody2D` with a capsule collider (rounded ends so it rides over
+crests instead of high-centering). Two wheels are `RigidBody2D` circles on `PinJoint2D`
+axles; the joint's `softness` is the suspension slider, and chassis/wheel collisions are
+excluded from each other. Each physics tick a P controller applies torque to the wheels
+toward a target angular velocity, so engine power sets the torque ceiling and top speed,
+wheel radius converts that speed to a target spin, and tire grip is the wheel friction.
+When no wheel touches the ground the pedals instead apply torque to the chassis.
+
+Terrain is generated from a seeded sum of sines plus `FastNoiseLite`, sampled every
+24 px into chunked `ConcavePolygonShape2D` colliders that are created ahead of the car
+and freed behind it. Coins and fuel cans are spawned deterministically as chunks are
+created. The visual is redrawn from the same height function, so what you see is what
+you collide with.
+
+Coins earned in a run are added to a persistent wallet, and the best distance is kept
+per install (`user://climb.cfg`, IndexedDB in the browser).

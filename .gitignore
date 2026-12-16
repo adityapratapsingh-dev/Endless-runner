@@ -1,0 +1,5 @@
+# Godot build output
+.godot/
+
+# Web export output (produced by the Godot editor or CLI)
+game/
