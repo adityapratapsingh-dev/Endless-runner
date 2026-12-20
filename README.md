@@ -94,3 +94,29 @@ you collide with.
 
 Coins earned in a run are added to a persistent wallet, and the best distance is kept
 per install (`user://climb.cfg`, IndexedDB in the browser).
+
+## Bonus: LAUDE KA CHUNAV (browser satire runner)
+
+`chunaav-runner/index.html` is a self-contained 18+ political-satire endless runner.
+It is plain HTML5 canvas: no build step, no dependencies, no assets.
+
+You ride a scooter through an Indian election, dodge EVMs, cows, CBI vans, police
+barricades and press mics, collect votes and black money, and unleash a gaali bomb
+when the meter fills. Three fictional netas, a day/night cycle, jumla-flavoured
+power-ups (56-inch shield, chai slow-mo, IT-cell magnet) and a very rude game-over
+roast generator.
+
+```bash
+python3 -m http.server 12000 --bind 0.0.0.0 --directory chunaav-runner
+# open http://127.0.0.1:12000/
+```
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Jump / double jump | `Space` / `↑` / `W` | tap |
+| Slide | `↓` / `S` | swipe down |
+| Gaali bomb (meter full) | `G` | GAALI button |
+| Pause | `P` / `Esc` | `II` button |
+| Mute | `M` | speaker button |
+
+Best score and selected neta are stored in `localStorage`.
