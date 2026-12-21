@@ -22,6 +22,9 @@
   var cvs = document.getElementById("c");
   var ctx = cvs.getContext("2d");
   var W = 1280, H = 720, GY = 600;
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  cvs.width = W * DPR;
+  cvs.height = H * DPR;
   var GRAV = 3000, JUMP = -1020, JUMP2 = -900;
 
   /* ---------------- utils ---------------- */
@@ -365,6 +368,160 @@
     { en: "EK GAAND PE LAAT MAARI NA?", hi: "\u090F\u0915 \u0917\u093E\u0902\u0921 \u092A\u0947 \u0932\u093E\u0924 \u092E\u093E\u0930\u0940 \u0928\u093E?" },
     { en: "CID KO CHHUNA MANA HAI", hi: "\u0938\u0940\u0906\u0908\u0921\u0940 \u0915\u094B \u091B\u0942\u0928\u093E \u092E\u0928\u093E \u0939\u0948" }
   ];
+
+  /* ---------------- story mode: SCANDAL FILES ---------------- */
+  var STORY = [
+    {
+      id: "spectrum",
+      title: "CHAPTER 1: SPECTRUM OF GREED",
+      tag: "inspired by the 2G spectrum case (public record)",
+      scene: "spectrum",
+      panels: [
+        { who: "NARRATOR", text: "2008. A midnight file lands on the Telecom Minister's desk. 122 licences. One signature." },
+        { who: "NETA JI", text: "First come, first served. What could possibly go wrong?" },
+        { who: "BABU JI", text: "Sir, the cutoff date has been advanced. By eleven days." },
+        { who: "NETA JI", text: "Coincidence. Like my Swiss holiday." }
+      ],
+      choice: {
+        prompt: "The CAG report is about to drop. What do you do?",
+        options: [
+          { label: "Leak it first. Call it a witch hunt.", effects: { power: 1, janta: -1 } },
+          { label: "Return the money. Quietly.", effects: { paisa: -1, janta: 1 } },
+          { label: "Blame the bureaucrat.", effects: { power: 1, paisa: 1, janta: -2 } }
+        ]
+      },
+      run: { target: 70, label: "Bury the file before the CAG wakes up." },
+      outro: "The file is buried. The spectrum is not."
+    },
+    {
+      id: "games",
+      title: "CHAPTER 2: GAMES OF GLORY",
+      tag: "inspired by the 2010 Commonwealth Games controversy (public record)",
+      scene: "games",
+      panels: [
+        { who: "NARRATOR", text: "A sporting event. A budget that does push-ups every morning." },
+        { who: "DIDI JI", text: "The stadium will be world-class. The bills will be... also world-class." },
+        { who: "BHAIYA JI", text: "Why does a VIP toilet cost more than the stadium?" },
+        { who: "NETA JI", text: "Because it has a view of the stadium." }
+      ],
+      choice: {
+        prompt: "The audit team wants the tender files.",
+        options: [
+          { label: "Shred them. Order new shredders.", effects: { power: 1, janta: -1 } },
+          { label: "Release a glossy coffee-table book instead.", effects: { paisa: 1, janta: -1 } },
+          { label: "Blame the foreign consultant.", effects: { power: 1, janta: -1 } }
+        ]
+      },
+      run: { target: 90, label: "Outrun the audit team before they find the invoices." },
+      outro: "The games ended. The bills did not."
+    },
+    {
+      id: "coal",
+      title: "CHAPTER 3: COAL IN THE SOUL",
+      tag: "inspired by the coal allocation scam (public record)",
+      scene: "coal",
+      panels: [
+        { who: "NARRATOR", text: "Coal blocks. 214 of them. Allocated like samosas at a party." },
+        { who: "BABU JI", text: "Sir, the CAG says the loss is bigger than the GDP of a small country." },
+        { who: "NETA JI", text: "Tell them it is a rounding error." },
+        { who: "DIDI JI", text: "Whose rounding? The country's?" }
+      ],
+      choice: {
+        prompt: "The Supreme Court is listening.",
+        options: [
+          { label: "Cancel the blocks. Save face.", effects: { power: -1, janta: 2 } },
+          { label: "Fight it, delay it, appeal it.", effects: { power: 1, paisa: 1, janta: -1 } },
+          { label: "Blame the previous government.", effects: { power: 1, janta: -1 } }
+        ]
+      },
+      run: { target: 110, label: "Reach the mine before the CBI does." },
+      outro: "The blocks were cancelled. The coal kept burning."
+    },
+    {
+      id: "fodder",
+      title: "CHAPTER 4: THE FODDER FILES",
+      tag: "inspired by the fodder scam (public record)",
+      scene: "fodder",
+      panels: [
+        { who: "NARRATOR", text: "Bihar. Cattle feed. Rs 940 crore. The cows are not amused." },
+        { who: "NETA JI", text: "The money was for fodder." },
+        { who: "BHAIYA JI", text: "Which fodder? The one with a Swiss bank account?" },
+        { who: "NETA JI", text: "Do not be caste-ist." }
+      ],
+      choice: {
+        prompt: "The chargesheet is ready.",
+        options: [
+          { label: "Surrender, then run the party from jail.", effects: { power: 1, janta: 1 } },
+          { label: "Flee to a farmhouse.", effects: { paisa: 1, janta: -2 } },
+          { label: "Blame the accountant.", effects: { power: 1, janta: -1 } }
+        ]
+      },
+      run: { target: 130, label: "Outrun the jail van." },
+      outro: "The fodder was fake. The conviction was real."
+    },
+    {
+      id: "sting",
+      title: "CHAPTER 5: CAUGHT ON TAPE",
+      tag: "inspired by the Narada sting operation (public record)",
+      scene: "sting",
+      panels: [
+        { who: "NARRATOR", text: "A journalist walks in with a hidden camera and a bag of questions." },
+        { who: "DIDI JI", text: "Take the envelope. It is just prasad." },
+        { who: "JOURNALIST", text: "Say it on camera." },
+        { who: "DIDI JI", text: "Wait. Is that a GoPro?" }
+      ],
+      choice: {
+        prompt: "The tape is about to air.",
+        options: [
+          { label: "Call it a conspiracy.", effects: { power: 1, janta: -1 } },
+          { label: "Apologise and return the money.", effects: { janta: 2, paisa: -1 } },
+          { label: "Buy the channel.", effects: { paisa: -2, power: 2, janta: -1 } }
+        ]
+      },
+      run: { target: 150, label: "Chase the journalist before the upload." },
+      outro: "The tape aired. The excuses did not stick."
+    },
+    {
+      id: "bonds",
+      title: "CHAPTER 6: BONDS OF POWER",
+      tag: "inspired by the electoral bonds scheme (public record)",
+      scene: "bonds",
+      panels: [
+        { who: "NARRATOR", text: "A scheme so clean it had no names. Just numbers. And a bank." },
+        { who: "NETA JI", text: "Donations are anonymous. Democracy is transparent. Trust me." },
+        { who: "BABU JI", text: "The Supreme Court just called." },
+        { who: "NETA JI", text: "Tell them I am in a meeting." }
+      ],
+      choice: {
+        prompt: "The court has struck down the scheme.",
+        options: [
+          { label: "Publish everything. Call it transparency.", effects: { janta: 2, power: -1 } },
+          { label: "Hide the donor list.", effects: { power: 1, paisa: 1, janta: -2 } },
+          { label: "Blame the bank.", effects: { power: 1, janta: -1 } }
+        ]
+      },
+      run: { target: 170, label: "Reach the bank before the SBI data does." },
+      outro: "The bonds were dead. The money found new clothes."
+    }
+  ];
+
+  var STORY_SOURCES = [
+    { title: "2G spectrum case", status: "122 licences; CAG estimated a Rs 1.76 lakh crore loss. A special CBI court acquitted all accused on 21 Dec 2017; CBI/ED appeals are pending in the Delhi High Court.", url: "https://en.wikipedia.org/wiki/2G_spectrum_case" },
+    { title: "2010 Commonwealth Games", status: "Cost overruns and corruption allegations around the Organising Committee; CBI, ED and CVC probes; cases in court.", url: "https://en.wikipedia.org/wiki/2010_Commonwealth_Games" },
+    { title: "Coal allocation scam (Coalgate)", status: "CAG draft report (2012) criticised allocations; the Supreme Court cancelled 214 blocks in 2014; the CBI case against the former PM was closed in 2026.", url: "https://en.wikipedia.org/wiki/Indian_coal_allocation_scam" },
+    { title: "Fodder scam", status: "About Rs 940 crore embezzled; Lalu Prasad Yadav convicted in multiple cases, including 23 Dec 2017; appeals continue.", url: "https://en.wikipedia.org/wiki/Fodder_Scam" },
+    { title: "Narada sting operation", status: "2016 sting showed politicians and officials accepting cash; CBI cases and trials; legal proceedings ongoing.", url: "https://en.wikipedia.org/wiki/Narada_sting_operation" },
+    { title: "Electoral bonds", status: "Supreme Court struck down the scheme on 15 Feb 2024 as unconstitutional; SBI released donor data to the Election Commission.", url: "https://en.wikipedia.org/wiki/Electoral_bonds" }
+  ];
+
+  var STORY_ENDINGS = [
+    { title: "JANTA NE NIKAAL DIYA", text: "The crowd found a chappal. You found a new career as a TV panelist.", test: function(s){ return s.janta <= 2; } },
+    { title: "SWISS VAULT", text: "You lost the election. You won the airport lounge. The mountains send their regards.", test: function(s){ return s.paisa >= 9; } },
+    { title: "CHAIRMAN", text: "You are the chair. The chair is you. The opposition is a rounding error.", test: function(s){ return s.power >= 9; } },
+    { title: "JANTA KA NETA", text: "You survived. The janta got a lollipop. A very small lollipop.", test: function(s){ return s.janta >= 8; } },
+    { title: "COALITION OF VIBES", text: "Nobody won. Everybody is in the cabinet. The country runs on vibes and a WhatsApp group.", test: function(){ return true; } }
+  ];
+
   var POSTERS = [
     ["ACCHHE DIN", "AA RAHE*"],
     ["VOTE KARO", "KUCH NA HONGE"],
@@ -383,7 +540,7 @@
   var POWER_NAME = { shield: "56 INCH", slow: "CHAI", magnet: "IT CELL" };
 
   /* ---------------- state ---------------- */
-  var state = "menu";
+  var state = "menu", story = null;
   var G = null, P = null;
   var time = 0, menuT = 0;
   var BG = { far: 0, mid: 0, near: 0, road: 0 };
@@ -402,7 +559,7 @@
   };
   var OBST_WEIGHTS = [["evm",20],["pothole",12],["cow",14],["barricade",11],["van",12],["mic",16],["drone",15]];
 
-  function newGame(){
+  function newGame(storyRun){
     G = {
       speed: 440, dist: 0, pts: 0, score: 0, votes: 0, money: 0,
       meter: 0, gaaliReady: false, combo: 0, comboT: 0, mult: 1,
@@ -411,7 +568,8 @@
       shieldT: 0, slowT: 0, magnetT: 0, shake: 0, flash: 0,
       banner: null, toast: null, runT: 0,
       nextMile: 500, mileIdx: 0, nextChase: 90, chase: null,
-      finalScore: 0, newHigh: false, roast: "", hitMsg: ""
+      finalScore: 0, newHigh: false, roast: "", hitMsg: "",
+      storyRun: storyRun || null
     };
     P = { x: 300, y: GY, vy: 0, onGround: true, jumps: 0, sliding: false, wheel: 0, tilt: 0, dead: false };
     BG.far = BG.mid = BG.near = BG.road = 0;
@@ -548,6 +706,12 @@
 
   function hitObstacle(o){
     if (G.shieldT > 0) return;
+    if (G.storyRun){
+      G.shake = 26; G.flash = 0.5;
+      sfxHurt();
+      storyRunResult(false);
+      return;
+    }
     P.dead = true;
     G.score = Math.floor(G.dist) + G.pts;
     G.finalScore = G.score;
@@ -674,6 +838,11 @@
     G.speed = Math.min(1080, 440 + G.dist * 0.2);
     if (G.chase) G.speed = Math.min(1200, G.speed * 1.12);
     G.dist += G.speed * d / 50;
+    if (G.storyRun && !G.storyRun.done && G.dist >= G.storyRun.target){
+      G.storyRun.done = true;
+      storyRunResult(true);
+      return;
+    }
     G.score = Math.floor(G.dist) + G.pts;
     scrollBG(G.speed, d);
 
@@ -1560,7 +1729,7 @@
     panel(W / 2 - 120, 16, 240, 58);
     txt(Math.floor(G.dist) + " m", W / 2, 52, 30, "#fff", "center", 900);
     txt("DISTANCE", W / 2, 30, 11, "#8b93a7", "center", 700);
-    txt("BEST " + saveData.high + " pts", W / 2, 92, 14, "#8b93a7", "center", 700);
+    txt(G.storyRun ? ("TARGET " + G.storyRun.target + " m") : ("BEST " + saveData.high + " pts"), W / 2, 92, 14, G.storyRun ? "#7ee8ff" : "#8b93a7", "center", 700);
 
     ui.mute = { x: W - 64, y: 16, w: 44, h: 44 };
     ui.pause = { x: W - 116, y: 16, w: 44, h: 44 };
@@ -1621,6 +1790,453 @@
   }
 
   /* ---------------- screens ---------------- */
+  /* ---------------- story mode: state + flow ---------------- */
+  function storyClamp(v){ return Math.max(0, Math.min(10, v)); }
+  function storyChapter(){ return STORY[story.ch]; }
+  function storyEndingFor(st){
+    for (var i = 0; i < STORY_ENDINGS.length; i++){
+      if (STORY_ENDINGS[i].test(st)) return STORY_ENDINGS[i];
+    }
+    return STORY_ENDINGS[STORY_ENDINGS.length - 1];
+  }
+  function startStory(){
+    story = { ch: 0, panel: 0, phase: "panels", stats: { power: 3, paisa: 3, janta: 3 }, lastRun: null, lastChoice: "", msg: "", sourcesPage: 0 };
+    state = "story"; G = null; P = null;
+    audioInit(); sfxDun();
+  }
+  function storyApply(e){
+    ["power", "paisa", "janta"].forEach(function(k){
+      if (e[k]) story.stats[k] = storyClamp(story.stats[k] + e[k]);
+    });
+  }
+  function storyChoose(i){
+    if (!story || story.phase !== "choice") return;
+    var opt = storyChapter().choice.options[i];
+    if (!opt) return;
+    storyApply(opt.effects);
+    story.lastChoice = opt.label;
+    story.lastRun = null;
+    story.phase = "runPrompt";
+    beep(620, 0.06, "sine", 0.04);
+  }
+  function storyAdvance(){
+    if (!story) return;
+    var ch = storyChapter();
+    if (story.phase === "panels"){
+      if (story.panel < ch.panels.length - 1){ story.panel++; beep(520, 0.05, "sine", 0.03); }
+      else { story.phase = "choice"; sfxDun(); }
+    } else if (story.phase === "outro"){
+      if (story.ch >= STORY.length - 1){ story.phase = "ending"; sfxAirhorn(); }
+      else { story.ch++; story.panel = 0; story.phase = "panels"; story.lastRun = null; story.msg = ""; beep(620, 0.05, "sine", 0.03); }
+    }
+  }
+  function storyStartRun(){
+    if (!story) return;
+    var ch = storyChapter();
+    story.phase = "run";
+    beep(700, 0.08, "sine", 0.05);
+    newGame({ target: ch.run.target, chapter: story.ch });
+  }
+  function storySkipRun(){
+    if (!story) return;
+    story.lastRun = null;
+    story.stats.janta = storyClamp(story.stats.janta - 1);
+    story.msg = "SKIPPED! -1 JANTA";
+    story.phase = "outro";
+    sfxScratch();
+  }
+  function storyRunResult(ok){
+    if (!story) return;
+    story.lastRun = ok;
+    if (ok){
+      story.stats.power = storyClamp(story.stats.power + 1);
+      story.msg = "RUN CLEARED! +1 POWER";
+      sfxAirhorn();
+    } else {
+      story.stats.janta = storyClamp(story.stats.janta - 1);
+      story.msg = "RUN FAILED! -1 JANTA";
+    }
+    story.phase = "outro";
+    state = "story"; G = null; P = null;
+  }
+  function storyOpenSources(){ if (story){ story.phase = "sources"; story.sourcesPage = 0; } }
+  function storySourcesNext(){
+    if (!story) return;
+    var pages = Math.ceil(STORY_SOURCES.length / 2);
+    story.sourcesPage = Math.min(pages - 1, story.sourcesPage + 1);
+    beep(520, 0.05, "sine", 0.03);
+  }
+  function storySourcesPrev(){
+    if (!story) return;
+    story.sourcesPage = Math.max(0, story.sourcesPage - 1);
+    beep(520, 0.05, "sine", 0.03);
+  }
+  function storyToMenu(){ story = null; state = "menu"; G = null; P = null; }
+  function storyAction(action, arg){
+    if (action === "choose") storyChoose(arg);
+    else if (action === "run" || action === "retry") storyStartRun();
+    else if (action === "skip") storySkipRun();
+    else if (action === "continue") storyAdvance();
+    else if (action === "sources") storyOpenSources();
+    else if (action === "srcNext") storySourcesNext();
+    else if (action === "srcPrev") storySourcesPrev();
+    else if (action === "srcClose"){ if (story) story.phase = "ending"; }
+    else if (action === "restart") startStory();
+    else if (action === "menu") storyToMenu();
+  }
+
+  /* ---------------- story mode: drawing ---------------- */
+  function drawStory(){
+    if (!story){ state = "menu"; return; }
+    ui.storyBtns = [];
+    var ch = STORY[story.ch];
+    drawStoryScene(ch.scene);
+    var vg = ctx.createRadialGradient(W / 2, H / 2, 160, W / 2, H / 2, 820);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(0,0,0,0.74)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    if (story.phase === "sources"){ drawStorySources(); return; }
+    if (story.phase === "ending"){ drawStoryEnding(); return; }
+    txt("SCANDAL FILES", 48, 42, 13, "#ffd166", "left", 900, "Impact");
+    txt(ch.title, 48, 78, 30, "#fff", "left", 900, "Impact");
+    txt("INSPIRED BY: " + ch.tag.replace("inspired by ", "").toUpperCase(), 48, 102, 11, "#8b93a7", "left", 700);
+    drawStoryStats();
+    drawStoryPanel(ch);
+  }
+
+  function drawStoryScene(scene){
+    var cols = {
+      spectrum: ["#070b18", "#1a0b2e"],
+      games: ["#08131f", "#1d2b1a"],
+      coal: ["#0d0a08", "#241a12"],
+      fodder: ["#0b140d", "#1e2a12"],
+      sting: ["#08080f", "#1b1020"],
+      bonds: ["#081018", "#101c2a"]
+    }[scene] || ["#0a0f1a", "#1a1020"];
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, cols[0]); bg.addColorStop(1, cols[1]);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var fg = ctx.createLinearGradient(0, 520, 0, H);
+    fg.addColorStop(0, "rgba(255,255,255,0.02)");
+    fg.addColorStop(1, "rgba(0,0,0,0.5)");
+    ctx.fillStyle = fg; ctx.fillRect(0, 520, W, H - 520);
+    if (scene === "spectrum") sceneSpectrum();
+    else if (scene === "games") sceneGames();
+    else if (scene === "coal") sceneCoal();
+    else if (scene === "fodder") sceneFodder();
+    else if (scene === "sting") sceneSting();
+    else sceneBonds();
+    ctx.globalAlpha = 0.18;
+    for (var i = 0; i < 40; i++){
+      var x = (i * 137 + time * 8) % W;
+      var y = 120 + (i * 73) % 420 + Math.sin(time * 0.6 + i) * 8;
+      ctx.fillStyle = i % 3 ? "#ffd166" : "#7ee8ff";
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function sceneSpectrum(){
+    for (var i = 0; i < 10; i++){
+      var w = 70 + (i * 37) % 50, h = 90 + (i * 61) % 170;
+      ctx.fillStyle = "rgba(8,12,24,0.9)";
+      ctx.fillRect(i * 130 - 20, 600 - h, w, h);
+      ctx.fillStyle = "rgba(255,209,102,0.12)";
+      for (var wy = 0; wy < h - 20; wy += 22){
+        for (var wx = 0; wx < w - 16; wx += 20){
+          if ((i + wx + wy) % 3 === 0) ctx.fillRect(i * 130 - 20 + wx + 8, 600 - h + wy + 8, 4, 7);
+        }
+      }
+    }
+    var bx = 760, by = 520, bw = 44, gap = 16, vals = [0.55, 0.8, 0.35, 0.95, 0.65];
+    for (var b = 0; b < vals.length; b++){
+      var bh = vals[b] * 300;
+      var g = ctx.createLinearGradient(0, by - bh, 0, by);
+      g.addColorStop(0, "#7ee8ff"); g.addColorStop(1, "rgba(255,159,28,0.25)");
+      ctx.fillStyle = g;
+      rr(bx + b * (bw + gap), by - bh, bw, bh, 6); ctx.fill();
+    }
+    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 3; ctx.beginPath();
+    for (var p = 0; p < vals.length; p++){
+      var x = bx + p * (bw + gap) + bw / 2, y = by - vals[p] * 300 - 10;
+      if (p === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "rgba(10,8,14,0.96)"; ctx.fillRect(80, 540, 540, 60);
+    ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fillRect(80, 540, 540, 6);
+    ctx.fillStyle = "#c0392b"; rr(180, 512, 70, 34, 8); ctx.fill();
+    ctx.fillStyle = "#e74c3c"; rr(190, 500, 50, 16, 6); ctx.fill();
+    ctx.fillStyle = "#2b1a0e"; rr(430, 500, 110, 44, 8); ctx.fill();
+    txt("\u20B9", 485, 532, 24, "#ffd166", "center", 900);
+    ctx.globalAlpha = 0.06; txt("122", 300, 300, 180, "#fff", "center", 900, "Impact"); ctx.globalAlpha = 1;
+  }
+
+  function sceneGames(){
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.arc(W / 2, 700, 520, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,159,28,0.18)"; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(W / 2, 700, 460, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    for (var i = 0; i < 4; i++){
+      var x = 180 + i * 310;
+      ctx.fillStyle = "rgba(20,24,34,0.9)"; ctx.fillRect(x - 6, 200, 12, 260);
+      ctx.fillStyle = "rgba(255,240,180,0.18)";
+      ctx.beginPath(); ctx.arc(x, 190, 26, 0, Math.PI * 2); ctx.fill();
+      var g = ctx.createRadialGradient(x, 190, 10, x, 190, 90);
+      g.addColorStop(0, "rgba(255,240,180,0.28)"); g.addColorStop(1, "rgba(255,240,180,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - 90, 100, 180, 180);
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 2;
+    for (var l = 0; l < 5; l++){ ctx.beginPath(); ctx.moveTo(0, 570 + l * 14); ctx.lineTo(W, 570 + l * 14); ctx.stroke(); }
+    ctx.fillStyle = "#2b2f3a"; ctx.fillRect(540, 500, 80, 100);
+    ctx.fillStyle = "#c0c6d4"; ctx.fillRect(620, 470, 80, 130);
+    ctx.fillStyle = "#8b6a2e"; ctx.fillRect(700, 520, 80, 80);
+    txt("1", 660, 520, 30, "#1a1d24", "center", 900, "Impact");
+    rr(900, 300, 300, 120, 10); ctx.fillStyle = "rgba(10,12,20,0.92)"; ctx.fill();
+    ctx.strokeStyle = "#ff9f1c"; ctx.lineWidth = 2; ctx.stroke();
+    txt("BUDGET", 1050, 338, 16, "#ffd166", "center", 900);
+    txt("\u20B9 70,000 CR", 1050, 378, 26, "#fff", "center", 900, "Impact");
+    for (var c = 0; c < 30; c++){
+      var cx = (c * 97 + time * 30) % W, cy = (c * 53 + time * 40) % 500;
+      ctx.fillStyle = ["#ff9f1c", "#7ee8ff", "#2ecc71", "#ff5a3c"][c % 4];
+      ctx.globalAlpha = 0.5; ctx.fillRect(cx, cy, 4, 8); ctx.globalAlpha = 1;
+    }
+  }
+
+  function sceneCoal(){
+    for (var i = 0; i < 3; i++){
+      var x = 120 + i * 180;
+      ctx.fillStyle = "rgba(30,24,20,0.95)"; ctx.fillRect(x, 330, 46, 270);
+      for (var s = 0; s < 4; s++){
+        ctx.globalAlpha = 0.12 - 0.02 * s;
+        ctx.fillStyle = "#cfd6e4";
+        ctx.beginPath(); ctx.arc(x + 23 + Math.sin(time * 0.5 + s + i) * 14, 300 - s * 42, 26 + s * 8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "rgba(255,209,102,0.35)"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(900, 600); ctx.lineTo(980, 260); ctx.lineTo(1060, 600); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(940, 420); ctx.lineTo(1020, 420); ctx.stroke();
+    ctx.fillStyle = "rgba(255,209,102,0.2)"; ctx.beginPath(); ctx.arc(980, 260, 18, 0, Math.PI * 2); ctx.fill();
+    for (var p = 0; p < 5; p++){
+      var px = 60 + p * 260, py = 600;
+      ctx.fillStyle = "rgba(6,6,8,0.95)";
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 90, py - 70 - (p % 3) * 24); ctx.lineTo(px + 190, py); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "#2b2f3a"; ctx.fillRect(720, 520, 160, 60);
+    ctx.fillStyle = "#c0392b"; ctx.fillRect(880, 540, 60, 40);
+    ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(760, 585, 18, 0, Math.PI * 2); ctx.arc(910, 585, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.06; txt("214", 640, 300, 170, "#fff", "center", 900, "Impact"); ctx.globalAlpha = 1;
+  }
+
+  function sceneFodder(){
+    ctx.fillStyle = "rgba(24,18,10,0.95)"; ctx.fillRect(60, 340, 360, 260);
+    ctx.fillStyle = "rgba(120,40,30,0.65)";
+    ctx.beginPath(); ctx.moveTo(40, 340); ctx.lineTo(240, 230); ctx.lineTo(440, 340); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(255,209,102,0.25)"; ctx.fillRect(220, 470, 70, 130);
+    for (var i = 0; i < 4; i++){
+      ctx.fillStyle = "rgba(210,170,70,0.35)";
+      ctx.beginPath(); ctx.ellipse(520 + i * 80, 570, 42, 24, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    for (var c = 0; c < 3; c++){
+      var x = 700 + c * 150, y = 520 + (c % 2) * 18;
+      ctx.fillStyle = "rgba(230,230,235,0.22)";
+      ctx.beginPath(); ctx.ellipse(x, y, 54, 30, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 52, y - 20, 20, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(230,230,235,0.18)";
+      ctx.fillRect(x - 34, y + 24, 8, 44); ctx.fillRect(x + 22, y + 24, 8, 44);
+      ctx.strokeStyle = "rgba(230,230,235,0.25)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x + 58, y - 34); ctx.lineTo(x + 70, y - 52); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(180,190,210,0.18)"; ctx.lineWidth = 10;
+    for (var b = 0; b < 9; b++){ ctx.beginPath(); ctx.moveTo(40 + b * 150, 120); ctx.lineTo(40 + b * 150, 600); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(180,190,210,0.12)"; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(0, 180); ctx.lineTo(W, 180); ctx.stroke();
+  }
+
+  function sceneSting(){
+    for (var i = 0; i < 3; i++){
+      var x = 120 + i * 260, y = 200;
+      rr(x, y, 220, 140, 10); ctx.fillStyle = "rgba(8,10,18,0.95)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.15)"; ctx.lineWidth = 2; ctx.stroke();
+      for (var s = 0; s < 18; s++){
+        ctx.fillStyle = "rgba(255,255,255," + (0.04 + ((s * 7 + i) % 5) * 0.02) + ")";
+        ctx.fillRect(x + 8, y + 8 + s * 7, 204, 2);
+      }
+      ctx.fillStyle = "rgba(255,60,60,0.8)"; ctx.beginPath(); ctx.arc(x + 18, y + 18, 5, 0, Math.PI * 2); ctx.fill();
+      txt("REC", x + 30, y + 22, 10, "#ff5a3c", "left", 900);
+    }
+    var lx = 940, ly = 380;
+    for (var r = 120; r > 0; r -= 24){
+      ctx.strokeStyle = "rgba(126,232,255," + (0.08 + (120 - r) / 500) + ")"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(lx, ly, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(126,232,255,0.12)"; ctx.beginPath(); ctx.arc(lx, ly, 26, 0, Math.PI * 2); ctx.fill();
+    var g = ctx.createLinearGradient(940, 180, 700, 600);
+    g.addColorStop(0, "rgba(255,240,180,0.16)"); g.addColorStop(1, "rgba(255,240,180,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(940, 180); ctx.lineTo(640, 600); ctx.lineTo(1100, 600); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(10,10,16,0.95)"; ctx.fillRect(120, 520, 460, 50);
+    ctx.fillStyle = "#d9c7a0"; rr(300, 496, 120, 34, 4); ctx.fill();
+    txt("\u20B9", 360, 522, 20, "#2b1a0e", "center", 900);
+  }
+
+  function sceneBonds(){
+    for (var i = 0; i < 4; i++){
+      var x = 80 + i * 120;
+      ctx.fillStyle = "rgba(200,210,230,0.08)"; ctx.fillRect(x, 260, 54, 340);
+      ctx.fillStyle = "rgba(200,210,230,0.12)"; ctx.fillRect(x - 8, 250, 70, 16);
+    }
+    var vx = 960, vy = 380, vr = 150;
+    ctx.fillStyle = "rgba(20,24,34,0.96)"; ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,209,102,0.45)"; ctx.lineWidth = 8; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,209,102,0.25)"; ctx.lineWidth = 4;
+    for (var s = 0; s < 8; s++){
+      var a = s * Math.PI / 4;
+      ctx.beginPath(); ctx.moveTo(vx + Math.cos(a) * 40, vy + Math.sin(a) * 40); ctx.lineTo(vx + Math.cos(a) * 130, vy + Math.sin(a) * 130); ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(255,209,102,0.35)"; ctx.beginPath(); ctx.arc(vx, vy, 28, 0, Math.PI * 2); ctx.fill();
+    for (var p = 0; p < 5; p++){
+      var px = 180 + p * 90, py = 300 + (p % 3) * 40;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-0.15 + p * 0.07);
+      ctx.fillStyle = "rgba(240,235,220,0.14)"; ctx.fillRect(-40, -26, 80, 52);
+      ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1; ctx.strokeRect(-40, -26, 80, 52);
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      for (var l = 0; l < 3; l++) ctx.fillRect(-30, -14 + l * 12, 60, 3);
+      ctx.restore();
+    }
+    ctx.fillStyle = "rgba(20,24,34,0.95)"; rr(560, 500, 140, 90, 8); ctx.fill();
+    ctx.fillStyle = "rgba(255,209,102,0.2)"; ctx.fillRect(590, 516, 80, 8);
+    ctx.globalAlpha = 0.06; txt("\u20B9", 420, 330, 190, "#fff", "center", 900, "Impact"); ctx.globalAlpha = 1;
+  }
+
+  function drawStoryStats(){
+    var defs = [["POWER", "power", "#ff9f1c"], ["PAISA", "paisa", "#2ecc71"], ["JANTA", "janta", "#7ee8ff"]];
+    var x = W - 56 - 3 * 150 - 2 * 10;
+    for (var i = 0; i < 3; i++){
+      var d = defs[i], v = story.stats[d[1]];
+      rr(x, 26, 150, 54, 12);
+      ctx.fillStyle = "rgba(9,12,20,0.9)"; ctx.fill();
+      ctx.strokeStyle = d[2]; ctx.lineWidth = 2; ctx.stroke();
+      txt(d[0], x + 14, 46, 11, d[2], "left", 800);
+      txt(String(v), x + 14, 70, 22, "#fff", "left", 900);
+      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fillRect(x + 50, 62, 84, 7);
+      ctx.fillStyle = d[2]; ctx.fillRect(x + 50, 62, 84 * v / 10, 7);
+      x += 160;
+    }
+  }
+  function storyEffectText(e){
+    var out = [];
+    if (e.power) out.push("POWER " + (e.power > 0 ? "+" : "") + e.power);
+    if (e.paisa) out.push("PAISA " + (e.paisa > 0 ? "+" : "") + e.paisa);
+    if (e.janta) out.push("JANTA " + (e.janta > 0 ? "+" : "") + e.janta);
+    return out.join("   ");
+  }
+  function storyButton(x, y, w, h, label, sub, action, arg, color){
+    rr(x, y, w, h, 12);
+    ctx.fillStyle = "rgba(18,22,34,0.96)"; ctx.fill();
+    ctx.strokeStyle = color || "#ffd166"; ctx.lineWidth = 2; ctx.stroke();
+    txt(label, x + 18, y + (sub ? 24 : h / 2 + 7), 17, "#fff", "left", 800);
+    if (sub) txt(sub, x + 18, y + 44, 11, color || "#ffd166", "left", 700);
+    ui.storyBtns.push({ x: x, y: y, w: w, h: h, action: action, arg: arg });
+  }
+  function drawStoryPanel(ch){
+    var phase = story.phase;
+    var px = 56, pw = W - 112;
+    var py = phase === "choice" ? 386 : 452;
+    var ph = phase === "choice" ? 284 : 218;
+    rr(px, py, pw, ph, 18);
+    ctx.fillStyle = "rgba(7,9,16,0.94)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,209,102,0.55)"; ctx.lineWidth = 2; ctx.stroke();
+    var tag = phase === "panels" ? ch.panels[story.panel].who : phase === "choice" ? "DECISION" : phase === "runPrompt" ? "CHAPTER CHALLENGE" : "RESULT";
+    var tagW = Math.max(140, tag.length * 9 + 40);
+    rr(px + 28, py + 20, tagW, 32, 16);
+    ctx.fillStyle = "rgba(255,159,28,0.16)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,159,28,0.5)"; ctx.stroke();
+    txt(tag, px + 28 + tagW / 2, py + 42, 13, "#ffd166", "center", 900, "Impact");
+    if (phase === "panels"){
+      var p = ch.panels[story.panel];
+      var lines = wrap(p.text, pw - 80, 26, 700);
+      for (var i = 0; i < lines.length; i++) txt(lines[i], px + 34, py + 92 + i * 36, 26, "#e8edf6", "left", 700);
+      txt("TAP / SPACE  \u25B8", px + pw - 30, py + ph - 22, 13, "#7c869b", "right", 700);
+      txt((story.panel + 1) + " / " + ch.panels.length, px + pw - 30, py + 34, 12, "#5d667a", "right", 700);
+    } else if (phase === "choice"){
+      txt(ch.choice.prompt, px + 34, py + 86, 24, "#fff", "left", 800);
+      for (var oi = 0; oi < ch.choice.options.length; oi++){
+        var o = ch.choice.options[oi];
+        storyButton(px + 34, py + 104 + oi * 58, pw - 68, 50, (oi + 1) + ". " + o.label, storyEffectText(o.effects), "choose", oi, "#ffd166");
+      }
+    } else if (phase === "runPrompt"){
+      txt(ch.run.label, px + 34, py + 86, 24, "#fff", "left", 800);
+      txt("Survive " + ch.run.target + "m. One hit = fail. The runner is the mini-game.", px + 34, py + 120, 15, "#aeb7c8", "left", 600);
+      storyButton(px + 34, py + 146, 300, 56, story.lastRun === false ? "RETRY RUN" : "START RUN", "Jump / slide / double jump", "run", 0, "#7ee8ff");
+      storyButton(px + 354, py + 146, 300, 56, "SKIP (-1 JANTA)", "No run. Take the hit.", "skip", 0, "#ff8b6b");
+    } else if (phase === "outro"){
+      txt(story.msg, px + 34, py + 86, 22, story.lastRun === false ? "#ff8b6b" : "#7ee8ff", "left", 900);
+      var ol = wrap(ch.outro, pw - 80, 20, 600);
+      for (var li = 0; li < ol.length; li++) txt(ol[li], px + 34, py + 120 + li * 28, 20, "#c9d2e3", "left", 600);
+      if (story.lastRun === false){
+        storyButton(px + 34, py + 156, 260, 46, "RETRY RUN", "", "retry", 0, "#7ee8ff");
+        storyButton(px + 310, py + 156, 260, 46, "CONTINUE", "", "continue", 0, "#ffd166");
+      } else {
+        storyButton(px + 34, py + 156, 260, 46, "CONTINUE", "", "continue", 0, "#ffd166");
+      }
+    }
+  }
+  function drawStoryEnding(){
+    var e = storyEndingFor(story.stats);
+    ctx.fillStyle = "rgba(5,7,14,0.86)"; ctx.fillRect(0, 0, W, H);
+    var px = 160, py = 80, pw = 960, ph = 560;
+    rr(px, py, pw, ph, 22);
+    ctx.fillStyle = "rgba(10,12,22,0.96)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,209,102,0.55)"; ctx.lineWidth = 3; ctx.stroke();
+    txtO("SCANDAL FILES", W / 2, py + 50, 18, "#ffd166", "#2a1600", "center", 900, "Impact", 6);
+    txtO(e.title, W / 2, py + 150, 64, "#fff", "#1a0d00", "center", 900, "Impact", 10);
+    var lines = wrap(e.text, pw - 120, 24, 600);
+    for (var i = 0; i < lines.length; i++) txt(lines[i], W / 2, py + 210 + i * 34, 24, "#c9d2e3", "center", 600);
+    var stats = [["POWER", story.stats.power, "#ff9f1c"], ["PAISA", story.stats.paisa, "#2ecc71"], ["JANTA", story.stats.janta, "#7ee8ff"]];
+    for (var j = 0; j < 3; j++){
+      var x = W / 2 - 330 + j * 220;
+      rr(x, py + 300, 200, 76, 12);
+      ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 2; ctx.stroke();
+      txt(stats[j][0], x + 100, py + 326, 12, "#8b93a7", "center", 800);
+      txt(stats[j][1] + "/10", x + 100, py + 362, 26, stats[j][2], "center", 900);
+    }
+    storyButton(W / 2 - 330, py + 410, 200, 56, "PLAY AGAIN", "", "restart", 0, "#ffd166");
+    storyButton(W / 2 - 100, py + 410, 200, 56, "SOURCES", "", "sources", 0, "#7ee8ff");
+    storyButton(W / 2 + 130, py + 410, 200, 56, "MENU", "", "menu", 0, "#ff8b6b");
+  }
+  function drawStorySources(){
+    ctx.fillStyle = "rgba(5,7,14,0.9)"; ctx.fillRect(0, 0, W, H);
+    var px = 90, py = 70, pw = 1100, ph = 580;
+    rr(px, py, pw, ph, 20);
+    ctx.fillStyle = "rgba(10,12,22,0.96)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,209,102,0.55)"; ctx.lineWidth = 3; ctx.stroke();
+    txt("SOURCES & LEGAL STATUS", W / 2, py + 50, 34, "#fff", "center", 900, "Impact");
+    txt("Fiction above. These are the real cases that inspired it. Follow the links for primary records.", W / 2, py + 82, 14, "#aeb7c8", "center", 600);
+    var per = 2, start = story.sourcesPage * per;
+    for (var i = 0; i < per; i++){
+      var idx = start + i;
+      if (idx >= STORY_SOURCES.length) break;
+      var src = STORY_SOURCES[idx];
+      var y = py + 104 + i * 184;
+      rr(px + 30, y, pw - 60, 160, 12);
+      ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 2; ctx.stroke();
+      txt(src.title, px + 52, y + 30, 21, "#ffd166", "left", 900);
+      var sl = wrap(src.status, pw - 140, 15, 600);
+      for (var l = 0; l < sl.length; l++) txt(sl[l], px + 52, y + 58 + l * 22, 15, "#c9d2e3", "left", 600);
+      txt(src.url, px + 52, y + 134, 12, "#7ee8ff", "left", 600);
+    }
+    var pages = Math.ceil(STORY_SOURCES.length / per);
+    for (var d = 0; d < pages; d++){
+      ctx.fillStyle = d === story.sourcesPage ? "#ffd166" : "rgba(255,255,255,0.2)";
+      ctx.beginPath(); ctx.arc(W / 2 - (pages - 1) * 10 + d * 20, py + ph - 92, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    storyButton(px + 30, py + ph - 70, 160, 46, "PREV", "", "srcPrev", 0, "#aeb7c8");
+    storyButton(px + pw / 2 - 100, py + ph - 70, 200, 46, "BACK", "", "srcClose", 0, "#ffd166");
+    storyButton(px + pw - 190, py + ph - 70, 160, 46, "NEXT", "", "srcNext", 0, "#7ee8ff");
+  }
+
   function drawMenu(){
     ctx.fillStyle = "rgba(5,7,14,0.82)";
     ctx.fillRect(0, 0, W, H);
@@ -1636,6 +2252,13 @@
     txtO("LAUDE", W / 2, 150 + wob, 116, "#ff9f1c", "#1a0d00", "center", 900, "Impact", 12);
     txtO("KA CHUNAV", W / 2, 250 + wob, 100, "#ffffff", "#0b2a12", "center", 900, "Impact", 12);
     txt("Desh ka sabse bada jumla — CID bhi peeche hai", W / 2, 296, 20, "#c9d2e3", "center", 600);
+
+    ui.storyBtn = { x: W - 270, y: 26, w: 230, h: 56 };
+    rr(ui.storyBtn.x, ui.storyBtn.y, 230, 56, 12);
+    ctx.fillStyle = "rgba(9,12,20,0.92)"; ctx.fill();
+    ctx.strokeStyle = "#7ee8ff"; ctx.lineWidth = 2; ctx.stroke();
+    txt("STORY MODE", ui.storyBtn.x + 115, ui.storyBtn.y + 24, 18, "#7ee8ff", "center", 900, "Impact");
+    txt("6 CHAPTERS / 18+", ui.storyBtn.x + 115, ui.storyBtn.y + 42, 10, "#8b93a7", "center", 700);
 
     ui.chars = [];
     var nch = CHARS.length, cw = 150, chh = 70, gap = 14, total = nch * cw + (nch - 1) * gap, startX = W / 2 - total / 2, cy0 = 334;
@@ -1748,8 +2371,9 @@
   }
 
   function render(){
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    if (state === "story"){ drawStory(); return; }
     var sh = G ? G.shake : 0;
     ctx.save();
     if (sh > 0.4) ctx.translate(rand(-sh, sh) * 0.5, rand(-sh, sh) * 0.5);
@@ -1786,6 +2410,15 @@
     e.preventDefault();
     audioInit();
     var p = pos(e);
+    if (state === "story"){
+      if (ui.storyBtns){
+        for (var sb = 0; sb < ui.storyBtns.length; sb++){
+          if (inside(p, ui.storyBtns[sb])){ storyAction(ui.storyBtns[sb].action, ui.storyBtns[sb].arg); return; }
+        }
+      }
+      storyAdvance();
+      return;
+    }
     var onMute = state === "play" && ui.mute && inside(p, ui.mute);
     var onSfx = false;
     if (state === "menu" && ui.soundBtns){
@@ -1796,6 +2429,7 @@
     if (!onMute && !onSfx) memeClick();
 
     if (state === "menu"){
+      if (ui.storyBtn && inside(p, ui.storyBtn)){ startStory(); return; }
       if (onSfx){
         for (var sbj = 0; sbj < ui.soundBtns.length; sbj++){
           if (inside(p, ui.soundBtns[sbj])){ playMeme(ui.soundBtns[sbj].snd); break; }
@@ -1857,7 +2491,36 @@
     if (k === "Space" || k === "ArrowUp" || k === "ArrowDown" || k === "KeyW" || k === "KeyS") e.preventDefault();
     if (k === "KeyM"){ saveData.mute = !saveData.mute; persist(); return; }
 
+    if (state === "story"){
+      if (!story){ state = "menu"; return; }
+      if (k === "Escape"){ storyToMenu(); return; }
+      if (story.phase === "sources"){
+        if (k === "ArrowRight") storySourcesNext();
+        else if (k === "ArrowLeft") storySourcesPrev();
+        else if (k === "Enter" || k === "Space") story.phase = "ending";
+        return;
+      }
+      if (story.phase === "ending"){
+        if (k === "Digit1") startStory();
+        else if (k === "Digit2") storyOpenSources();
+        else if (k === "Digit3") storyToMenu();
+        return;
+      }
+      if (story.phase === "choice" && (k === "Digit1" || k === "Digit2" || k === "Digit3")){
+        storyChoose(parseInt(k.slice(5), 10) - 1);
+        return;
+      }
+      if (k === "KeyX" && story.phase === "runPrompt"){ storySkipRun(); return; }
+      if (k === "KeyR" && story.phase === "outro" && story.lastRun === false){ storyStartRun(); return; }
+      if (k === "Space" || k === "Enter"){
+        if (story.phase === "runPrompt") storyStartRun();
+        else storyAdvance();
+        return;
+      }
+      return;
+    }
     if (state === "menu"){
+      if (k === "KeyS"){ audioInit(); memeClick(); startStory(); return; }
       if (k === "ArrowLeft"){ saveData.char = (saveData.char + CHARS.length - 1) % CHARS.length; persist(); beep(600, 0.06, "sine", 0.04); return; }
       if (k === "ArrowRight"){ saveData.char = (saveData.char + 1) % CHARS.length; persist(); beep(600, 0.06, "sine", 0.04); return; }
       if (k === "Space" || k === "Enter"){ audioInit(); memeClick(); newGame(); return; }
@@ -1914,6 +2577,22 @@
     render();
     requestAnimationFrame(frame);
   }
+  try {
+    var qp = new URLSearchParams(location.search);
+    if (qp.has("story") || qp.has("chapter") || qp.has("choice") || qp.has("runprompt") || qp.has("ending") || qp.has("sources") || qp.has("storyrun")){
+      startStory();
+      if (qp.has("chapter")){
+        var cn = parseInt(qp.get("chapter"), 10);
+        if (cn >= 1 && cn <= STORY.length){ story.ch = cn - 1; story.panel = 0; story.phase = "panels"; }
+      }
+      if (qp.has("choice")){ story.phase = "choice"; story.panel = storyChapter().panels.length - 1; }
+      if (qp.has("runprompt")){ story.phase = "runPrompt"; }
+      if (qp.has("ending")){ story.phase = "ending"; story.stats = { power: 9, paisa: 9, janta: 9 }; }
+      if (qp.has("sources")){ story.phase = "sources"; story.sourcesPage = 0; }
+      if (qp.has("storyrun")){ startStory(); story.phase = "run"; newGame({ target: 70, chapter: 0 }); }
+    }
+  } catch (e) {}
+
   requestAnimationFrame(frame);
 
 })();

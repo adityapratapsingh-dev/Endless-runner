@@ -121,13 +121,48 @@ python3 -m http.server 12000 --bind 0.0.0.0 --directory chunaav-runner
 
 Best score and selected neta are stored in `localStorage`.
 
+### Story mode: SCANDAL FILES
+
+Press **STORY MODE** on the title screen (or `S`). Six chapters, each a fictional
+composite inspired by a documented Indian political-corruption case:
+
+1. Spectrum of Greed (2G-type)
+2. Games of Glory (CWG-type)
+3. Coal in the Soul (coalgate-type)
+4. The Fodder Files (fodder-type)
+5. Caught on Tape (Narada-type)
+6. Bonds of Power (electoral bonds-type)
+
+Each chapter has storybook panels, a choice that moves **POWER / PAISA / JANTA**, and a
+short runner challenge. Clear the run for +1 POWER; fail or skip for -1 JANTA. Choices
+and runs lead to one of five endings (JANTA KA NETA, SWISS VAULT, CHAIRMAN, JANTA NE
+NIKAAL DIYA, COALITION OF VIBES).
+
+| Action | Keyboard |
+| --- | --- |
+| Advance panel / continue | `Space` / `Enter` |
+| Choose option | `1` / `2` / `3` |
+| Start run | `Space` on the challenge screen |
+| Skip run | `X` |
+| Retry failed run | `R` |
+| Sources: next / prev / back | `→` / `←` / `Enter` |
+| Ending: play again / sources / menu | `1` / `2` / `3` |
+| Back to menu | `Esc` |
+
+Deep links for QA or sharing: `?story`, `?chapter=3`, `?choice`, `?runprompt`,
+`?storyrun`, `?ending`, `?sources`.
+
+The story uses fictional netas only. The **Sources** screen lists the real cases that
+inspired each chapter, with legal status and links to public summaries; follow those
+links for primary judgments and reports. No real person's private life is depicted.
+
 ### Sound
 
 - Every click/tap (and `Space`) plays a random meme SFX: vine-boom style drop,
   airhorn, record scratch, censor beep, slap or a deadpan "bruh".
-- The title screen has a **MEME SOUNDBOARD**: BOOM / HORN / BRUH / DUN / SCR.
-- **CID CHASE**: every ~900 m a CID officer on a scooter pulls up behind you for
-  7 seconds, siren blaring, shouting meme lines (`AE CHATRI!`, `KUCH TOH GADBAD
+- The title screen has a **MEME SOUNDBOARD**: BOOM / HORN / BRUH / DUN / SCR / CID.
+- **CID CHASE**: the first chase starts at ~90 m, then every ~650 m. A CID officer on
+  a scooter pulls up behind you for 7 seconds, siren blaring, shouting meme lines (`AE CHATRI!`, `KUCH TOH GADBAD
   HAI`, `DAYA, DARWAZA KHOLO!`, `EK GAAND PE LAAT MAARI NA?`). Survive and you get
   +300 and +50% points during the chase.
 - CBI vans trigger a siren + `CBI! RUKO! <gaali>`.
