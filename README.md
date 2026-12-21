@@ -102,9 +102,9 @@ It is plain HTML5 canvas: no build step, no dependencies, no assets.
 
 You ride a scooter through an Indian election, dodge EVMs, cows, CBI vans, police
 barricades and press mics, collect votes and black money, and unleash a gaali bomb
-when the meter fills. Three fictional netas, a day/night cycle, jumla-flavoured
-power-ups (56-inch shield, chai slow-mo, IT-cell magnet) and a very rude game-over
-roast generator.
+when the meter fills. Four netas (MODI JI, DIDI JI, BHAIYA JI, NETA JI), a day/night
+cycle, a recurring **CID CHASE** event, jumla-flavoured power-ups (56-inch shield,
+chai slow-mo, IT-cell magnet) and a very rude game-over roast generator.
 
 ```bash
 python3 -m http.server 12000 --bind 0.0.0.0 --directory chunaav-runner
@@ -123,12 +123,16 @@ Best score and selected neta are stored in `localStorage`.
 
 ### Sound
 
-- Every click/tap (and `Space`) shouts a random Hindi gaali using the browser's
-  speech synthesis (hi-IN voice when available, en-IN fallback).
-- CBI vans trigger a chase sting: siren + `CBI! RUKO! <gaali>`.
+- Every click/tap (and `Space`) plays a random meme SFX: vine-boom style drop,
+  airhorn, record scratch, censor beep, slap or a deadpan "bruh".
+- The title screen has a **MEME SOUNDBOARD**: BOOM / HORN / BRUH / DUN / SCR.
+- **CID CHASE**: every ~900 m a CID officer on a scooter pulls up behind you for
+  7 seconds, siren blaring, shouting meme lines (`AE CHATRI!`, `KUCH TOH GADBAD
+  HAI`, `DAYA, DARWAZA KHOLO!`, `EK GAAND PE LAAT MAARI NA?`). Survive and you get
+  +300 and +50% points during the chase.
+- CBI vans trigger a siren + `CBI! RUKO! <gaali>`.
 - The gaali bomb is an airhorn + record scratch + shout; game over speaks
-  `Zamaanat zabt! <gaali>`.
-- Jump/coin/hit have meme-style SFX. `M` or the speaker button mutes everything.
+  `Zamaanat zabt! <gaali>`. `M` or the speaker button mutes everything.
 
 To use real meme clips (only ones you have the rights to), drop them in
 `chunaav-runner/sounds/` and edit `CUSTOM_SOUNDS` near the top of the script:
@@ -140,8 +144,21 @@ var CUSTOM_SOUNDS = {
   hit: "sounds/hit.mp3",
   bomb: "sounds/bomb.mp3",
   coin: "sounds/coin.mp3",
-  jump: "sounds/jump.mp3"
+  jump: "sounds/jump.mp3",
+  boom: "sounds/vine-boom.mp3",
+  dun: "sounds/dun-dun-dun.mp3",
+  bruh: "sounds/bruh.mp3",
+  scratch: "sounds/scratch.mp3"
 };
 ```
 
 Custom clips take priority over the built-in synthesized sounds.
+
+### Deploying
+
+The repository root now has a small `index.html` that redirects to
+`chunaav-runner/`, so a static host (Vercel, Netlify, GitHub Pages) can serve the
+repo root directly. Vercel preview deployments may still show
+"Protected by Vercel Authentication"; that is project-level Deployment Protection,
+not a game crash. Turn it off in Vercel → Project → Settings → Deployment
+Protection, or use the preview while logged in.
