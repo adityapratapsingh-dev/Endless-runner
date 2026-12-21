@@ -188,7 +188,7 @@
   }
   var GAALI_HI = ["\u0932\u094C\u0921\u0947", "\u092D\u094B\u0938\u0921\u0940\u0915\u0947", "\u091A\u0942\u0924\u093F\u092F\u0947", "\u092E\u093E\u0926\u0930\u091A\u094B\u0926", "\u0939\u0930\u093E\u092E\u0940", "\u0915\u092E\u0940\u0928\u0947", "\u0917\u093E\u0902\u0921\u0942", "\u0938\u093E\u0932\u0947", "\u0932\u094B\u0921\u0942"];
   var GAALI_EN = ["laude", "bhosdike", "chutiye", "madarchod", "harami", "kamine", "gandu", "saale", "lodu"];
-  var lastShout = -1e9, lastCid = -1e9;
+  var lastShout = -1e9, lastCid = -1e9, lastMeme = -1e9;
 
   function synthShout(){
     noise(0.16, 0.16, 2600);
@@ -264,13 +264,62 @@
     setTimeout(function(){ beep(110, 0.5, "sawtooth", 0.08, 78); }, 40);
     speakLine("CBI! RUKO! " + pick(GAALI_EN), "\u0938\u0940\u092C\u0940\u0906\u0908! \u0930\u0941\u0915\u094B! " + pick(GAALI_HI), 0.95, 0.7);
   }
+
+  function sfxBoom(){
+    if (playCustom("boom")) return;
+    if (!AC || saveData.mute) return;
+    var t = AC.currentTime;
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(32, t + 0.45);
+    g.gain.setValueAtTime(0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t); o.stop(t + 0.72);
+    noise(0.06, 0.12, 700);
+  }
+  function sfxBruh(){
+    if (playCustom("bruh")) return;
+    speakLine("bruh", "\u092C\u094D\u0930\u0941\u0939", 0.8, 0.55);
+  }
+  function sfxDun(){
+    if (playCustom("dun")) return;
+    beep(110, 0.18, "sawtooth", 0.06, 100);
+    setTimeout(function(){ beep(110, 0.18, "sawtooth", 0.06, 100); }, 220);
+    setTimeout(function(){ beep(82, 0.4, "sawtooth", 0.07, 60); }, 440);
+  }
+  function sfxCensor(){ beep(1000, 0.16, "square", 0.06, 1000); }
+  function sfxSlap(){ noise(0.08, 0.18, 6000); beep(240, 0.06, "square", 0.05, 120); }
+  function playMeme(name){
+    if (name === "boom") sfxBoom();
+    else if (name === "horn") sfxAirhorn();
+    else if (name === "bruh") sfxBruh();
+    else if (name === "dun") sfxDun();
+    else if (name === "censor") sfxCensor();
+    else if (name === "cid") speakLine("AE CHATRI! EK GAAND PE LAAT MAARI NA?", "\u090F \u091B\u0924\u094D\u0930\u0940! \u090F\u0915 \u0917\u093E\u0902\u0921 \u092A\u0947 \u0932\u093E\u0924 \u092E\u093E\u0930\u0940 \u0928\u093E?", 0.95, 0.7);
+    else sfxScratch();
+  }
+  function memeClick(){
+    var now = performance.now();
+    if (now - lastMeme < 120) return;
+    lastMeme = now;
+    var r = Math.random();
+    if (r < 0.28) sfxBoom();
+    else if (r < 0.48) sfxAirhorn();
+    else if (r < 0.63) sfxScratch();
+    else if (r < 0.78) sfxCensor();
+    else if (r < 0.9) sfxSlap();
+    else sfxBruh();
+  }
   loadCustomSounds();
 
   /* ---------------- content ---------------- */
   var CHARS = [
-    { name: "NETA JI",  body: "#ff8c1a", dark: "#b85c00", flag: "#ff8c1a", skin: "#c98a5b" },
+    { name: "MODI JI",  body: "#ff7a00", dark: "#b34f00", flag: "#ff7a00", skin: "#c98a5b", beard: true, hair: "#f4f4f4" },
     { name: "DIDI JI",  body: "#2f6fd0", dark: "#1b4a94", flag: "#2f6fd0", skin: "#d6a077" },
-    { name: "BHAIYA JI",body: "#2f9e44", dark: "#1b6b2e", flag: "#2f9e44", skin: "#b97a4e" }
+    { name: "BHAIYA JI",body: "#2f9e44", dark: "#1b6b2e", flag: "#2f9e44", skin: "#b97a4e" },
+    { name: "NETA JI",  body: "#d9a400", dark: "#8a6800", flag: "#d9a400", skin: "#c98a5b" }
   ];
   var GAALIS = ["LAUDE","BHOSDIKE","CHUTIYE","MADARCHOD","HARAMI","KAMINE","GANDU","BKL","SAALE","LODU","CHUTIYA"];
   var ROASTS = [
@@ -307,6 +356,14 @@
     "4000m — SAB CHANGA SI",
     "4500m — FREEBIES FOR ALL",
     "5000m — DESH KA NETA"
+  ];
+  var CID_LINES = [
+    { en: "AE CHATRI!", hi: "\u090F \u091B\u0924\u094D\u0930\u0940!" },
+    { en: "RUKO! CID!", hi: "\u0930\u0941\u0915\u094B! \u0938\u0940\u0906\u0908\u0921\u0940!" },
+    { en: "KUCH TOH GADBAD HAI", hi: "\u0915\u0941\u091B \u0924\u094B \u0917\u0921\u093C\u092C\u0921\u093C \u0939\u0948" },
+    { en: "DAYA, DARWAZA KHOLO!", hi: "\u0926\u092F\u093E, \u0926\u0930\u0935\u093E\u091C\u093C\u093E \u0916\u094B\u0932\u094B!" },
+    { en: "EK GAAND PE LAAT MAARI NA?", hi: "\u090F\u0915 \u0917\u093E\u0902\u0921 \u092A\u0947 \u0932\u093E\u0924 \u092E\u093E\u0930\u0940 \u0928\u093E?" },
+    { en: "CID KO CHHUNA MANA HAI", hi: "\u0938\u0940\u0906\u0908\u0921\u0940 \u0915\u094B \u091B\u0942\u0928\u093E \u092E\u0928\u093E \u0939\u0948" }
   ];
   var POSTERS = [
     ["ACCHHE DIN", "AA RAHE*"],
@@ -353,7 +410,7 @@
       spawnT: 1.0, coinT: 1.2, powerT: 9, grace: 1.5,
       shieldT: 0, slowT: 0, magnetT: 0, shake: 0, flash: 0,
       banner: null, toast: null, runT: 0,
-      nextMile: 500, mileIdx: 0,
+      nextMile: 500, mileIdx: 0, nextChase: 90, chase: null,
       finalScore: 0, newHigh: false, roast: "", hitMsg: ""
     };
     P = { x: 300, y: GY, vy: 0, onGround: true, jumps: 0, sliding: false, wheel: 0, tilt: 0, dead: false };
@@ -412,7 +469,7 @@
     G.combo++;
     G.comboT = 3.2;
     G.mult = clamp(1 + Math.floor(G.combo / 6), 1, 5);
-    var v = Math.round(base * G.mult);
+    var v = Math.round(base * G.mult * (G.chase ? 1.5 : 1));
     G.pts += v;
     G.texts.push({
       x: P.x + rand(-20, 40), y: P.y - (P.sliding ? 74 : 142),
@@ -497,7 +554,7 @@
     G.newHigh = G.finalScore > saveData.high;
     if (G.newHigh){ saveData.high = G.finalScore; persist(); }
     G.roast = pick(ROASTS);
-    G.hitMsg = HIT_MSG[o.type] || "OUT HO GAYE!";
+    G.hitMsg = G.chase ? "CID NE PAKAD LIYA!" : (HIT_MSG[o.type] || "OUT HO GAYE!");
     G.shake = 28;
     G.flash = 0.6;
     sfxHurt();
@@ -586,6 +643,26 @@
     }
   }
 
+  function speakCidLine(){
+    if (!G.chase) return;
+    var l = pick(CID_LINES);
+    G.chase.line = l.en;
+    speakLine(l.en, l.hi, 0.95, 0.7);
+  }
+  function startChase(){
+    G.chase = { t: 7, lineT: 2.0, line: "" };
+    G.shake = 14;
+    sfxDun();
+    banner("CID CHASE!", "bhaago, warna laat padegi", 1.6);
+    speakCidLine();
+  }
+  function endChase(){
+    G.chase = null;
+    G.pts += 300;
+    banner("CID FAILED!", "+300  •  bach gaye", 1.5);
+    sfxAirhorn();
+  }
+
   function updatePlay(dt){
     var d = dt * (G.slowT > 0 ? 0.55 : 1);
     G.runT += dt;
@@ -595,6 +672,7 @@
     G.slowT = Math.max(0, G.slowT - dt);
 
     G.speed = Math.min(1080, 440 + G.dist * 0.2);
+    if (G.chase) G.speed = Math.min(1200, G.speed * 1.12);
     G.dist += G.speed * d / 50;
     G.score = Math.floor(G.dist) + G.pts;
     scrollBG(G.speed, d);
@@ -605,6 +683,17 @@
       G.mileIdx++;
       G.nextMile += 500;
       beep(660, 0.1, "square", 0.05, 1320);
+    }
+
+    if (!G.chase && G.dist >= G.nextChase){
+      G.nextChase += 650;
+      startChase();
+    }
+    if (G.chase){
+      G.chase.t -= dt;
+      G.chase.lineT -= dt;
+      if (G.chase.lineT <= 0){ G.chase.lineT = 2.0; speakCidLine(); }
+      if (G.chase.t <= 0) endChase();
     }
 
     if (G.combo > 0){
@@ -940,7 +1029,7 @@
       rr(-9, -2, 18, 16, 4); ctx.fill();
       for (var j = 0; j < 4; j++){ rr(-8 + j * 4.4, -16, 3.4, 16, 2); ctx.fill(); }
       rr(-14, 2, 5, 10, 2); ctx.fill();
-    } else {
+    } else if (kind === 2){
       ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(-10, 12); ctx.lineTo(8, -12); ctx.stroke();
       ctx.beginPath();
@@ -950,6 +1039,15 @@
       for (var b = 0; b < 3; b++){
         ctx.beginPath(); ctx.moveTo(8 + b * 3, -4); ctx.lineTo(14 + b * 3, 6); ctx.stroke();
       }
+    } else {
+      ctx.beginPath();
+      for (var k = 0; k < 10; k++){
+        var sr = k % 2 === 0 ? 15 : 6;
+        var sa = -Math.PI / 2 + k * Math.PI / 5;
+        var spx = Math.cos(sa) * sr, spy = Math.sin(sa) * sr;
+        if (k === 0) ctx.moveTo(spx, spy); else ctx.lineTo(spx, spy);
+      }
+      ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
@@ -1228,9 +1326,17 @@
     ctx.fillStyle = "#e8b98a";
     ctx.beginPath(); ctx.arc(34, -79, 5, 0, 7); ctx.fill();
 
+    if (C.hair){
+      ctx.fillStyle = C.hair;
+      ctx.beginPath(); ctx.arc(headX, headY - 3, 15, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+    }
     ctx.fillStyle = C.skin;
     ctx.beginPath(); ctx.arc(headX, headY, 13, 0, 7); ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = "#2a1a10"; ctx.stroke();
+    if (C.beard){
+      ctx.fillStyle = C.hair || "#f2f2f2";
+      ctx.beginPath(); ctx.ellipse(headX, headY + 8, 12, 10, 0, 0, Math.PI); ctx.fill();
+    }
     ctx.fillStyle = "#f7f3e6";
     ctx.beginPath();
     ctx.moveTo(headX - 15, headY - 5);
@@ -1239,13 +1345,18 @@
     ctx.lineTo(headX - 10, headY - 21);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle = "#cfc7ae"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.strokeStyle = C.beard ? "#f2f2f2" : "#2a1a10"; ctx.lineWidth = 3; ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(headX - 8, headY + 7);
     ctx.quadraticCurveTo(headX, headY + 2, headX + 8, headY + 7);
     ctx.stroke();
     ctx.fillStyle = "#2a1a10";
     ctx.beginPath(); ctx.arc(headX + 6, headY - 1, 2, 0, 7); ctx.fill();
+    if (C.beard){
+      ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(headX - 8, headY - 1); ctx.lineTo(headX + 8, headY - 1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(headX + 6, headY - 1, 3, 0, 7); ctx.stroke();
+    }
     ctx.restore();
 
     if (fx && fx.shield){
@@ -1268,6 +1379,75 @@
       ctx.restore();
     }
     ctx.restore();
+  }
+
+  function speechBubble(text, x, y, maxW){
+    var size = 15;
+    setFont(size, 800);
+    var w = ctx.measureText(text).width + 24;
+    if (w > maxW){
+      size = 12;
+      setFont(size, 800);
+      w = ctx.measureText(text).width + 20;
+    }
+    rr(x - w / 2, y - 30, w, 30, 9);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.strokeStyle = "#111111"; ctx.lineWidth = 3; ctx.stroke();
+    txt(text, x, y - 10, size, "#111111", "center", 800);
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 8);
+    ctx.closePath();
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.strokeStyle = "#111111"; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  function drawCID(){
+    if (!G.chase) return;
+    var cx = 132, bob = Math.sin(time * 12) * 2;
+    ctx.save();
+    ctx.translate(cx, GY + bob);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath(); ctx.ellipse(0, 3, 56, 9, 0, 0, 7); ctx.fill();
+    drawWheelAt(-30, -19, 19, time * 16);
+    drawWheelAt(30, -19, 19, time * 16);
+    rr(-42, -24, 80, 14, 6);
+    ctx.fillStyle = "#dfe6ee"; ctx.fill();
+    ctx.strokeStyle = "#8a94a6"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-38, -22);
+    ctx.quadraticCurveTo(-44, -52, -20, -58);
+    ctx.lineTo(6, -58);
+    ctx.quadraticCurveTo(30, -58, 34, -38);
+    ctx.lineTo(36, -24);
+    ctx.closePath();
+    ctx.fillStyle = "#f2f6fb"; ctx.fill();
+    ctx.strokeStyle = "#8a94a6"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#1f4fa0"; ctx.fillRect(-34, -42, 62, 8);
+    txt("CID", 0, -30, 12, "#1f4fa0", "center", 900, "Impact");
+    ctx.beginPath(); ctx.arc(38, -42, 6, 0, 7); ctx.fillStyle = "#ffe9a8"; ctx.fill();
+    ctx.strokeStyle = "#c9b58a"; ctx.lineWidth = 10; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-4, -62); ctx.lineTo(8, -48); ctx.lineTo(26, -44); ctx.stroke();
+    ctx.strokeStyle = "#f7f7f2"; ctx.lineWidth = 21;
+    ctx.beginPath(); ctx.moveTo(-4, -62); ctx.lineTo(10, -100); ctx.stroke();
+    ctx.strokeStyle = "#f7f7f2"; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(10, -100); ctx.lineTo(30, -112); ctx.stroke();
+    ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(28, -112); ctx.lineTo(54, -134); ctx.stroke();
+    ctx.fillStyle = "#c98a5b";
+    ctx.beginPath(); ctx.arc(16, -116, 12, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#c9b58a";
+    ctx.beginPath();
+    ctx.moveTo(4, -122); ctx.lineTo(28, -122); ctx.lineTo(24, -134); ctx.lineTo(8, -134);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#111111"; ctx.fillRect(10, -119, 14, 5);
+    ctx.strokeStyle = "#2a1a10"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(8, -110); ctx.quadraticCurveTo(16, -114, 24, -110); ctx.stroke();
+    var on = Math.sin(time * 16) > 0;
+    ctx.fillStyle = on ? "#ff3b3b" : "#3b6bff";
+    ctx.fillRect(-8, -70, 18, 6);
+    ctx.restore();
+    if (G.chase.line) speechBubble(G.chase.line, cx + 34, GY - 160, 230);
   }
 
   function drawPlayer(){
@@ -1317,15 +1497,15 @@
     if (G.slowT > 0) items.push(["CHAI", "#ffb86b", G.slowT]);
     if (G.magnetT > 0) items.push(["IT CELL", "#b06cff", G.magnetT]);
     if (!items.length) return;
-    var w = 132, gap = 10, total = items.length * w + (items.length - 1) * gap;
+    var w = 150, gap = 10, total = items.length * w + (items.length - 1) * gap;
     var x = W / 2 - total / 2;
     for (var i = 0; i < items.length; i++){
       var it = items[i];
       rr(x, H - 70, w, 30, 8);
       ctx.fillStyle = "rgba(8,10,18,0.7)"; ctx.fill();
       ctx.strokeStyle = it[1]; ctx.lineWidth = 2; ctx.stroke();
-      txt(it[0], x + 12, H - 50, 15, it[1], "left", 800);
-      txt(it[2].toFixed(1) + "s", x + w - 12, H - 50, 14, "#fff", "right", 700);
+      txt(it[0], x + 12, H - 50, 14, it[1], "left", 800);
+      txt(it[2].toFixed(1) + "s", x + w - 12, H - 50, 13, "#fff", "right", 700);
       x += w + gap;
     }
   }
@@ -1395,6 +1575,14 @@
       txtO("x" + G.mult + " COMBO", 0, 0, 34, "#ffd93b", "#2a1600", "center", 900, "Impact", 7);
       ctx.restore();
     }
+    if (G.chase){
+      var cs = 1 + Math.sin(time * 10) * 0.06;
+      ctx.save();
+      ctx.translate(W / 2, 124);
+      ctx.scale(cs, cs);
+      txtO("CID CHASE!  +50%", 0, 0, 20, "#ff5a3c", "#2a0500", "center", 900, "Impact", 4);
+      ctx.restore();
+    }
     drawPowerChips();
     drawMeter();
     drawGaaliButton();
@@ -1447,11 +1635,11 @@
     var wob = Math.sin(time * 2) * 2;
     txtO("LAUDE", W / 2, 150 + wob, 116, "#ff9f1c", "#1a0d00", "center", 900, "Impact", 12);
     txtO("KA CHUNAV", W / 2, 250 + wob, 100, "#ffffff", "#0b2a12", "center", 900, "Impact", 12);
-    txt("Desh ka sabse bada jumla — ek equal-opportunity political satire", W / 2, 296, 20, "#c9d2e3", "center", 600);
+    txt("Desh ka sabse bada jumla — CID bhi peeche hai", W / 2, 296, 20, "#c9d2e3", "center", 600);
 
     ui.chars = [];
-    var cw = 158, chh = 70, gap = 18, total = 3 * cw + 2 * gap, startX = W / 2 - total / 2, cy0 = 334;
-    for (var i = 0; i < 3; i++){
+    var nch = CHARS.length, cw = 150, chh = 70, gap = 14, total = nch * cw + (nch - 1) * gap, startX = W / 2 - total / 2, cy0 = 334;
+    for (var i = 0; i < nch; i++){
       var x = startX + i * (cw + gap);
       ui.chars.push({ x: x, y: cy0, w: cw, h: chh });
       var sel = saveData.char === i;
@@ -1472,6 +1660,20 @@
     txt("= SLIDE", W / 2 - 290, cy + 34, 20, "#c9d2e3", "left", 600);
     txt("G / GAALI BUTTON", W / 2 - 300, cy + 68, 20, "#ff8b6b", "right", 900);
     txt("= GALI BOMB (meter full hone par)", W / 2 - 290, cy + 68, 20, "#c9d2e3", "left", 600);
+
+    ui.soundBtns = [];
+    var sbn = [["BOOM", "boom"], ["HORN", "horn"], ["BRUH", "bruh"], ["DUN", "dun"], ["SCR", "scratch"], ["CID", "cid"]];
+    var sbw = 56, sbh = 42, sbgap = 6;
+    var sbx = 34, sby = 566;
+    txt("MEME SOUNDBOARD", sbx, sby - 8, 11, "#7c869b", "left", 800);
+    for (var si = 0; si < sbn.length; si++){
+      var bx = sbx + si * (sbw + sbgap);
+      rr(bx, sby, sbw, sbh, 9);
+      ctx.fillStyle = "rgba(9,12,20,0.9)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2; ctx.stroke();
+      txt(sbn[si][0], bx + sbw / 2, sby + 27, 14, "#ffd166", "center", 900, "Impact");
+      ui.soundBtns.push({ x: bx, y: sby, w: sbw, h: sbh, snd: sbn[si][1] });
+    }
 
     var pulse = 1 + Math.sin(time * 4) * 0.03;
     ctx.save();
@@ -1556,6 +1758,7 @@
     if (G && state !== "menu"){
       drawPickups();
       drawObstacles();
+      if (G.chase) drawCID();
       drawPlayer();
       drawParticles();
       drawTexts();
@@ -1584,9 +1787,21 @@
     audioInit();
     var p = pos(e);
     var onMute = state === "play" && ui.mute && inside(p, ui.mute);
-    if (!onMute) shoutGaali();
+    var onSfx = false;
+    if (state === "menu" && ui.soundBtns){
+      for (var sbi = 0; sbi < ui.soundBtns.length; sbi++){
+        if (inside(p, ui.soundBtns[sbi])){ onSfx = true; break; }
+      }
+    }
+    if (!onMute && !onSfx) memeClick();
 
     if (state === "menu"){
+      if (onSfx){
+        for (var sbj = 0; sbj < ui.soundBtns.length; sbj++){
+          if (inside(p, ui.soundBtns[sbj])){ playMeme(ui.soundBtns[sbj].snd); break; }
+        }
+        return;
+      }
       if (ui.chars){
         for (var i = 0; i < ui.chars.length; i++){
           if (inside(p, ui.chars[i])){
@@ -1643,9 +1858,9 @@
     if (k === "KeyM"){ saveData.mute = !saveData.mute; persist(); return; }
 
     if (state === "menu"){
-      if (k === "ArrowLeft"){ saveData.char = (saveData.char + 2) % 3; persist(); beep(600, 0.06, "sine", 0.04); return; }
-      if (k === "ArrowRight"){ saveData.char = (saveData.char + 1) % 3; persist(); beep(600, 0.06, "sine", 0.04); return; }
-      if (k === "Space" || k === "Enter"){ audioInit(); shoutGaali(); newGame(); return; }
+      if (k === "ArrowLeft"){ saveData.char = (saveData.char + CHARS.length - 1) % CHARS.length; persist(); beep(600, 0.06, "sine", 0.04); return; }
+      if (k === "ArrowRight"){ saveData.char = (saveData.char + 1) % CHARS.length; persist(); beep(600, 0.06, "sine", 0.04); return; }
+      if (k === "Space" || k === "Enter"){ audioInit(); memeClick(); newGame(); return; }
       return;
     }
     if (state === "over"){
@@ -1657,7 +1872,7 @@
       return;
     }
 
-    if (k === "Space" || k === "ArrowUp" || k === "KeyW"){ keys.jumpHeld = true; shoutGaali(); doJump(); }
+    if (k === "Space" || k === "ArrowUp" || k === "KeyW"){ keys.jumpHeld = true; memeClick(); doJump(); }
     else if (k === "ArrowDown" || k === "KeyS"){ keys.down = true; }
     else if (k === "KeyG"){ fireGaali(); }
     else if (k === "KeyP" || k === "Escape"){ state = "paused"; }
