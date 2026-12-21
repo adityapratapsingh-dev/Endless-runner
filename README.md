@@ -94,3 +94,54 @@ you collide with.
 
 Coins earned in a run are added to a persistent wallet, and the best distance is kept
 per install (`user://climb.cfg`, IndexedDB in the browser).
+
+## Bonus: LAUDE KA CHUNAV (browser satire runner)
+
+`chunaav-runner/index.html` is a self-contained 18+ political-satire endless runner.
+It is plain HTML5 canvas: no build step, no dependencies, no assets.
+
+You ride a scooter through an Indian election, dodge EVMs, cows, CBI vans, police
+barricades and press mics, collect votes and black money, and unleash a gaali bomb
+when the meter fills. Three fictional netas, a day/night cycle, jumla-flavoured
+power-ups (56-inch shield, chai slow-mo, IT-cell magnet) and a very rude game-over
+roast generator.
+
+```bash
+python3 -m http.server 12000 --bind 0.0.0.0 --directory chunaav-runner
+# open http://127.0.0.1:12000/
+```
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Jump / double jump | `Space` / `↑` / `W` | tap |
+| Slide | `↓` / `S` | swipe down |
+| Gaali bomb (meter full) | `G` | GAALI button |
+| Pause | `P` / `Esc` | `II` button |
+| Mute | `M` | speaker button |
+
+Best score and selected neta are stored in `localStorage`.
+
+### Sound
+
+- Every click/tap (and `Space`) shouts a random Hindi gaali using the browser's
+  speech synthesis (hi-IN voice when available, en-IN fallback).
+- CBI vans trigger a chase sting: siren + `CBI! RUKO! <gaali>`.
+- The gaali bomb is an airhorn + record scratch + shout; game over speaks
+  `Zamaanat zabt! <gaali>`.
+- Jump/coin/hit have meme-style SFX. `M` or the speaker button mutes everything.
+
+To use real meme clips (only ones you have the rights to), drop them in
+`chunaav-runner/sounds/` and edit `CUSTOM_SOUNDS` near the top of the script:
+
+```js
+var CUSTOM_SOUNDS = {
+  gaali: ["sounds/gaali1.mp3", "sounds/gaali2.mp3"],
+  cid: "sounds/cid.mp3",
+  hit: "sounds/hit.mp3",
+  bomb: "sounds/bomb.mp3",
+  coin: "sounds/coin.mp3",
+  jump: "sounds/jump.mp3"
+};
+```
+
+Custom clips take priority over the built-in synthesized sounds.
