@@ -120,3 +120,28 @@ python3 -m http.server 12000 --bind 0.0.0.0 --directory chunaav-runner
 | Mute | `M` | speaker button |
 
 Best score and selected neta are stored in `localStorage`.
+
+### Sound
+
+- Every click/tap (and `Space`) shouts a random Hindi gaali using the browser's
+  speech synthesis (hi-IN voice when available, en-IN fallback).
+- CBI vans trigger a chase sting: siren + `CBI! RUKO! <gaali>`.
+- The gaali bomb is an airhorn + record scratch + shout; game over speaks
+  `Zamaanat zabt! <gaali>`.
+- Jump/coin/hit have meme-style SFX. `M` or the speaker button mutes everything.
+
+To use real meme clips (only ones you have the rights to), drop them in
+`chunaav-runner/sounds/` and edit `CUSTOM_SOUNDS` near the top of the script:
+
+```js
+var CUSTOM_SOUNDS = {
+  gaali: ["sounds/gaali1.mp3", "sounds/gaali2.mp3"],
+  cid: "sounds/cid.mp3",
+  hit: "sounds/hit.mp3",
+  bomb: "sounds/bomb.mp3",
+  coin: "sounds/coin.mp3",
+  jump: "sounds/jump.mp3"
+};
+```
+
+Custom clips take priority over the built-in synthesized sounds.

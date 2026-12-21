@@ -134,6 +134,138 @@
     s.start();
   }
 
+  /* ---------------- voices + meme SFX ---------------- */
+  var CUSTOM_SOUNDS = {
+    // Drop your own clips in chunaav-runner/sounds/ and list them here:
+    // gaali: ["sounds/gaali1.mp3", "sounds/gaali2.mp3"],
+    // cid: "sounds/cid.mp3", hit: "sounds/hit.mp3", bomb: "sounds/bomb.mp3"
+  };
+  var customPool = {};
+  function loadCustomSounds(){
+    if (!CUSTOM_SOUNDS || typeof Audio === "undefined") return;
+    Object.keys(CUSTOM_SOUNDS).forEach(function(k){
+      var v = CUSTOM_SOUNDS[k], arr = Array.isArray(v) ? v : [v];
+      customPool[k] = arr.map(function(src){
+        var a = new Audio(src);
+        a.preload = "auto";
+        a.volume = 0.9;
+        return a;
+      });
+    });
+  }
+  function playCustom(k){
+    if (saveData.mute) return false;
+    var pool = customPool[k];
+    if (!pool || !pool.length) return false;
+    var a = pool[(Math.random() * pool.length) | 0];
+    try {
+      a.currentTime = 0;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function(){});
+    } catch (e) { return false; }
+    return true;
+  }
+
+  var VOICES = [];
+  function refreshVoices(){
+    if (!("speechSynthesis" in window)) return;
+    try { VOICES = window.speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; }
+  }
+  refreshVoices();
+  if ("speechSynthesis" in window){
+    try { window.speechSynthesis.onvoiceschanged = refreshVoices; } catch (e) {}
+  }
+  function pickVoice(){
+    var hi = [], enIn = [];
+    for (var i = 0; i < VOICES.length; i++){
+      var l = (VOICES[i].lang || "").toLowerCase();
+      if (l.indexOf("hi") === 0) hi.push(VOICES[i]);
+      else if (l.indexOf("en-in") === 0) enIn.push(VOICES[i]);
+    }
+    if (hi.length) return hi[(Math.random() * hi.length) | 0];
+    if (enIn.length) return enIn[(Math.random() * enIn.length) | 0];
+    return VOICES.length ? VOICES[(Math.random() * VOICES.length) | 0] : null;
+  }
+  var GAALI_HI = ["\u0932\u094C\u0921\u0947", "\u092D\u094B\u0938\u0921\u0940\u0915\u0947", "\u091A\u0942\u0924\u093F\u092F\u0947", "\u092E\u093E\u0926\u0930\u091A\u094B\u0926", "\u0939\u0930\u093E\u092E\u0940", "\u0915\u092E\u0940\u0928\u0947", "\u0917\u093E\u0902\u0921\u0942", "\u0938\u093E\u0932\u0947", "\u0932\u094B\u0921\u0942"];
+  var GAALI_EN = ["laude", "bhosdike", "chutiye", "madarchod", "harami", "kamine", "gandu", "saale", "lodu"];
+  var lastShout = -1e9, lastCid = -1e9;
+
+  function synthShout(){
+    noise(0.16, 0.16, 2600);
+    beep(190, 0.22, "sawtooth", 0.1, 70);
+  }
+  function speakLine(en, hi, rate, pitch){
+    if (saveData.mute) return;
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
+      synthShout();
+      return;
+    }
+    var v = pickVoice();
+    var useHi = !!v && (v.lang || "").toLowerCase().indexOf("hi") === 0;
+    try {
+      var u = new SpeechSynthesisUtterance(useHi ? hi : en);
+      if (v) u.voice = v;
+      u.lang = useHi ? "hi-IN" : (v && v.lang ? v.lang : "en-IN");
+      u.rate = rate || 1;
+      u.pitch = pitch || 1;
+      u.volume = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) { synthShout(); }
+  }
+  function shoutGaali(force){
+    var now = performance.now();
+    if (!force && now - lastShout < 150) return;
+    lastShout = now;
+    if (playCustom("gaali")) return;
+    if (saveData.mute) return;
+    speakLine(pick(GAALI_EN), pick(GAALI_HI), rand(0.85, 1.2), rand(0.7, 1.3));
+  }
+  function sfxCoin(){
+    if (playCustom("coin")) return;
+    beep(1046, 0.06, "square", 0.05);
+    setTimeout(function(){ beep(1568, 0.09, "square", 0.045); }, 45);
+  }
+  function sfxJump(){
+    if (playCustom("jump")) return;
+    beep(300, 0.12, "sine", 0.06, 760);
+  }
+  function sfxHurt(){
+    if (playCustom("hit")) return;
+    noise(0.22, 0.2, 900);
+    beep(120, 0.35, "sawtooth", 0.12, 45);
+  }
+  function sfxAirhorn(){
+    if (playCustom("bomb")) return;
+    if (!AC || saveData.mute) return;
+    for (var i = 0; i < 3; i++){
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(220 + i * 8, AC.currentTime);
+      o.frequency.linearRampToValueAtTime(180 + i * 6, AC.currentTime + 0.35);
+      g.gain.setValueAtTime(0.05, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + 0.4);
+      o.connect(g); g.connect(AC.destination);
+      o.start(); o.stop(AC.currentTime + 0.42);
+    }
+  }
+  function sfxScratch(){
+    if (playCustom("scratch")) return;
+    noise(0.12, 0.14, 5000);
+  }
+  function sfxCID(){
+    var now = performance.now();
+    if (now - lastCid < 2600) return;
+    lastCid = now;
+    if (playCustom("cid")) return;
+    for (var i = 0; i < 3; i++){
+      (function(k){ setTimeout(function(){ beep(920, 0.16, "square", 0.045, 620); }, k * 190); })(i);
+    }
+    setTimeout(function(){ beep(110, 0.5, "sawtooth", 0.08, 78); }, 40);
+    speakLine("CBI! RUKO! " + pick(GAALI_EN), "\u0938\u0940\u092C\u0940\u0906\u0908! \u0930\u0941\u0915\u094B! " + pick(GAALI_HI), 0.95, 0.7);
+  }
+  loadCustomSounds();
+
   /* ---------------- content ---------------- */
   var CHARS = [
     { name: "NETA JI",  body: "#ff8c1a", dark: "#b85c00", flag: "#ff8c1a", skin: "#c98a5b" },
@@ -300,26 +432,26 @@
       G.meter = Math.min(100, G.meter + 6);
       addPts(10, "#8bffb0");
       burst(p.x, p.y, "#2ecc71", 8);
-      beep(720, 0.06, "sine", 0.045, 1000);
+      sfxCoin();
     } else if (p.kind === "money"){
       G.money++;
       G.meter = Math.min(100, G.meter + 11);
       addPts(25, "#ffd166");
       burst(p.x, p.y, "#ffd166", 12);
-      beep(520, 0.08, "triangle", 0.05, 780);
+      sfxCoin();
     } else if (p.kind === "freebie"){
       G.money += 2;
       G.meter = Math.min(100, G.meter + 16);
       addPts(60, "#7ee8ff");
       burst(p.x, p.y, "#7ee8ff", 16);
-      beep(400, 0.12, "square", 0.05, 900);
+      sfxAirhorn();
     } else if (p.kind === "power"){
       if (p.sub === "shield"){ G.shieldT = Math.max(G.shieldT, 6); banner("56 INCH SEENA!", "jumla shield on", 1.2); }
       else if (p.sub === "slow"){ G.slowT = Math.max(G.slowT, 4.5); banner("CHAI PE CHARCHA", "slow-mo + 2x", 1.2); }
       else { G.magnetT = Math.max(G.magnetT, 7); banner("IT CELL ACTIVATED", "votes attract ho rahe hain", 1.2); }
       G.pts += 50;
       burst(p.x, p.y, "#b06cff", 20);
-      beep(300, 0.18, "square", 0.05, 1200);
+      sfxAirhorn();
     }
     if (G.meter >= 100 && !G.gaaliReady){
       G.gaaliReady = true;
@@ -352,8 +484,9 @@
       sub: n ? (n + " obstacle ud gaye  •  +" + (n * 50)) : "clean sweep",
       t: 1.7
     };
-    noise(0.5, 0.18, 900);
-    beep(70, 0.5, "sawtooth", 0.12, 40);
+    sfxAirhorn();
+    sfxScratch();
+    shoutGaali(true);
   }
 
   function hitObstacle(o){
@@ -367,8 +500,8 @@
     G.hitMsg = HIT_MSG[o.type] || "OUT HO GAYE!";
     G.shake = 28;
     G.flash = 0.6;
-    noise(0.45, 0.2, 700);
-    beep(140, 0.5, "sawtooth", 0.12, 40);
+    sfxHurt();
+    speakLine("Zamaanat zabt! " + pick(GAALI_EN), "ज़मानत ज़ब्त! " + pick(GAALI_HI), 0.95, 0.75);
     state = "over";
   }
 
@@ -443,12 +576,12 @@
       P.onGround = false;
       P.jumps = 1;
       P.sliding = false;
-      beep(360, 0.12, "square", 0.05, 620);
+      sfxJump();
       dust();
     } else if (P.jumps < 2){
       P.vy = JUMP2;
       P.jumps++;
-      beep(520, 0.1, "square", 0.045, 820);
+      sfxJump();
       burst(P.x, P.y - 40, "#7ee8ff", 8);
     }
   }
@@ -511,6 +644,14 @@
     var dx = G.speed * d;
     for (var i = 0; i < G.obstacles.length; i++) G.obstacles[i].x -= dx;
     for (var j = 0; j < G.pickups.length; j++) G.pickups[j].x -= dx;
+
+    for (var cvi = 0; cvi < G.obstacles.length; cvi++){
+      var cvo = G.obstacles[cvi];
+      if (cvo.type === "van" && !cvo.cid && cvo.x < P.x + 640 && cvo.x + cvo.w > P.x - 40){
+        cvo.cid = true;
+        sfxCID();
+      }
+    }
 
     /* magnet */
     if (G.magnetT > 0){
@@ -1442,6 +1583,8 @@
     e.preventDefault();
     audioInit();
     var p = pos(e);
+    var onMute = state === "play" && ui.mute && inside(p, ui.mute);
+    if (!onMute) shoutGaali();
 
     if (state === "menu"){
       if (ui.chars){
@@ -1502,7 +1645,7 @@
     if (state === "menu"){
       if (k === "ArrowLeft"){ saveData.char = (saveData.char + 2) % 3; persist(); beep(600, 0.06, "sine", 0.04); return; }
       if (k === "ArrowRight"){ saveData.char = (saveData.char + 1) % 3; persist(); beep(600, 0.06, "sine", 0.04); return; }
-      if (k === "Space" || k === "Enter"){ audioInit(); newGame(); return; }
+      if (k === "Space" || k === "Enter"){ audioInit(); shoutGaali(); newGame(); return; }
       return;
     }
     if (state === "over"){
@@ -1514,7 +1657,7 @@
       return;
     }
 
-    if (k === "Space" || k === "ArrowUp" || k === "KeyW"){ keys.jumpHeld = true; doJump(); }
+    if (k === "Space" || k === "ArrowUp" || k === "KeyW"){ keys.jumpHeld = true; shoutGaali(); doJump(); }
     else if (k === "ArrowDown" || k === "KeyS"){ keys.down = true; }
     else if (k === "KeyG"){ fireGaali(); }
     else if (k === "KeyP" || k === "Escape"){ state = "paused"; }
